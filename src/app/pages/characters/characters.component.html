@@ -33,6 +33,7 @@
                 No characters set up, click the plus button above to add some!
             </div>
         } @else {
+            I am a test!
             <div class="characters">
                 @for (result of characterData(); track result.region + result.realm + result.name) {
                     <character-line [characterInfo]="result" />
