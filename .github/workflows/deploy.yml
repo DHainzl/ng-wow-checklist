@@ -4,25 +4,36 @@ on:
   push:
     branches: [ master ]
 
+env:
+  IMAGE: ghcr.io/dhainzl/wow-checklist-frontend
+
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    outputs: 
-      IMAGE_SHA_NAME: ${{ steps.docker.outputs.IMAGE_SHA_NAME }}
+    outputs:
+      IMAGE_SHA_NAME: ${{ env.IMAGE }}:${{ github.sha }}
 
     steps:
-    - uses: actions/checkout@v2
-    - uses: dhainzl/gpr-docker-publish@master
-      id: docker
+    - uses: docker/setup-buildx-action@v3
+
+    - uses: docker/login-action@v3
       with:
-        IMAGE_NAME: 'wow-checklist-frontend'
-        TAG: 'dev'
-        BUILD_PARAMS: '--build-arg configuration=production'
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    - uses: docker/build-push-action@v6
+      with:
+        push: true
+        build-args: configuration=production
+        labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+        tags: |
+          ${{ env.IMAGE }}:${{ github.sha }}
+          ${{ env.IMAGE }}:latest
+          ${{ env.IMAGE }}:dev
 
   deploy:
     needs: build
