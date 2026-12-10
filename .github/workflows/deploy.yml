@@ -13,8 +13,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    outputs:
-      IMAGE_SHA_NAME: ${{ env.IMAGE }}:${{ github.sha }}
 
     steps:
     - uses: docker/setup-buildx-action@v3
@@ -34,19 +32,3 @@ jobs:
           ${{ env.IMAGE }}:${{ github.sha }}
           ${{ env.IMAGE }}:latest
           ${{ env.IMAGE }}:dev
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-
-    steps:
-    - uses: garygrossgarten/github-action-ssh@release
-      with:
-        command: docker pull ${{ needs.build.outputs.IMAGE_SHA_NAME }} &&
-          docker stop wow-checklist-frontend-dev &&
-          docker run --rm --name wow-checklist-frontend-dev -p 8091:80 -d ${{ needs.build.outputs.IMAGE_SHA_NAME }}
-        host: ${{ secrets.DEV_HOST }}
-        port: ${{ secrets.DEV_PORT }}
-        username: ${{ secrets.DEV_USER }}
-        passphrase: ${{ secrets.DEV_SSHPASS }}
-        privateKey: ${{ secrets.DEV_SSHKEY }}
